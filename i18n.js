@@ -2,6 +2,7 @@
 export const APP_NAME = 'Shelfy';
 
 const it = {
+  language: 'Lingua',
   app_sub: 'Dispensa & spesa',
   welcome_lead: 'Lista della spesa e dispensa condivise. Niente account: basta un link.',
   create_label: 'Come chiamate la casa?', create_ph: 'Es. Casa Rossi', create_btn: 'Crea la dispensa',
@@ -61,6 +62,7 @@ const it = {
 };
 
 const en = {
+  language: 'Language',
   app_sub: 'Pantry & groceries',
   welcome_lead: 'Shared shopping list and pantry. No account needed: just a link.',
   create_label: 'What do you call your home?', create_ph: 'e.g. Smith home', create_btn: 'Create pantry',
@@ -135,6 +137,7 @@ const fr = {
   t_left: "Garde-manger retiré de ce téléphone. Il faut le lien d'invitation pour le récupérer",
   welcome_left: "Vous avez retiré le garde-manger de ce téléphone. Il faut le lien d'invitation pour y revenir.",
   err_create_pantry: 'Impossible de créer le garde-manger. Vérifiez la connexion',
+  language: 'Langue',
   app_sub: 'Garde-manger & courses',
   welcome_lead: 'Liste de courses et garde-manger partagés. Pas de compte : un lien suffit.',
   create_label: 'Comment appelez-vous la maison ?', create_ph: 'Ex. Maison Martin', create_btn: 'Créer le garde-manger',
@@ -198,6 +201,7 @@ const es = {
   t_left: 'Despensa quitada de este teléfono. Para recuperarla hace falta el enlace de invitación',
   welcome_left: 'Has quitado la despensa de este teléfono. Para volver a entrar necesitas el enlace de invitación.',
   err_create_pantry: 'No consigo crear la despensa. Comprueba la conexión',
+  language: 'Idioma',
   app_sub: 'Despensa y compra',
   welcome_lead: 'Lista de la compra y despensa compartidas. Sin cuenta: basta un enlace.',
   create_label: '¿Cómo llamáis a la casa?', create_ph: 'Ej. Casa García', create_btn: 'Crear la despensa',
@@ -258,6 +262,7 @@ const de = {
   t_left: 'Vorrat von diesem Handy entfernt. Um ihn zurückzubekommen, brauchst du den Einladungslink',
   welcome_left: 'Du hast den Vorrat von diesem Handy entfernt. Zum Wiederbeitreten brauchst du den Einladungslink.',
   err_create_pantry: 'Ich kann den Vorrat nicht anlegen. Prüfe die Verbindung',
+  language: 'Sprache',
   app_sub: 'Vorrat & Einkauf',
   welcome_lead: 'Gemeinsame Einkaufsliste und Vorratskammer. Kein Konto: ein Link genügt.',
   create_label: 'Wie heißt euer Zuhause?', create_ph: 'z. B. Familie Müller', create_btn: 'Vorrat anlegen',
@@ -301,7 +306,18 @@ const de = {
 const DICTS = { it, en, fr, es, de };
 const langs = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || 'it'])
   .map((l) => String(l).slice(0, 2).toLowerCase());
-export const LANG = langs.find((l) => DICTS[l]) || 'it';
+// Lingua scelta a mano (Impostazioni dispense) oppure quella del telefono
+let saved = null;
+try { saved = localStorage.getItem('shelfy.lang'); } catch { /* niente */ }
+export const LANG = (saved && DICTS[saved]) ? saved : (langs.find((l) => DICTS[l]) || 'it');
+export const LANG_CHOICE = saved && DICTS[saved] ? saved : 'auto';
+export const LANG_NAMES = { auto: '🌐 Auto', it: 'Italiano', en: 'English', fr: 'Français', es: 'Español', de: 'Deutsch' };
+export function setLang(code) {
+  try {
+    if (code && code !== 'auto') localStorage.setItem('shelfy.lang', code);
+    else localStorage.removeItem('shelfy.lang');
+  } catch { /* niente */ }
+}
 const D = DICTS[LANG];
 
 export function t(key, vars) {

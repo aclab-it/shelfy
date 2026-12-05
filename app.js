@@ -1,6 +1,6 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { SUPABASE_URL, SUPABASE_ANON_KEY } from './config.js';
-import { t, catLabel, applyI18n, APP_NAME, LANG } from './i18n.js';
+import { t, catLabel, applyI18n, APP_NAME, LANG, LANG_CHOICE, LANG_NAMES, setLang } from './i18n.js';
 
 // ---------------------------------------------------------------------
 //  Dati fissi
@@ -1071,6 +1071,10 @@ function boot() {
     return;
   }
   applyI18n();
+  const ls = $('#lang-select');
+  ls.innerHTML = Object.entries(LANG_NAMES).map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
+  ls.value = LANG_CHOICE;
+  ls.addEventListener('change', () => { setLang(ls.value); location.reload(); });
   bindEvents();
   pricesOn = load('dispensa.prices') === '1';
   document.body.classList.toggle('prices-on', pricesOn);
