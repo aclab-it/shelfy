@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#2f6f4f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Shelfy">
+  <title>Shelfy</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+
+  <!-- Benvenuto: crea o entra in una casa -->
+  <div id="welcome" class="welcome" hidden>
+    <div class="welcome-card">
+      <img src="icons/icon.svg" alt="" class="logo">
+      <h1>Shelfy</h1>
+      <p class="app-sub" data-i18n="app_sub">Dispensa & spesa</p>
+      <p class="lead" data-i18n="welcome_lead">Lista della spesa e dispensa condivise. Niente account: basta un link.</p>
+      <p id="welcome-error" class="error" hidden></p>
+
+      <form id="form-create" class="stack">
+        <label for="create-name" data-i18n="create_label">Come chiamate la casa?</label>
+        <input id="create-name" data-i18n-ph="create_ph" placeholder="Es. Casa Rossi" maxlength="60" autocomplete="off">
+        <button class="btn-primary" type="submit" data-i18n="create_btn">Crea la dispensa</button>
+      </form>
+
+      <div class="divider"><span data-i18n="or">oppure</span></div>
+
+      <form id="form-join" class="stack">
+        <label for="join-input" data-i18n="join_label">Hai ricevuto un link d'invito?</label>
+        <input id="join-input" data-i18n-ph="join_ph" placeholder="Incolla il link qui" autocomplete="off">
+        <button class="btn-secondary" type="submit" data-i18n="enter">Entra</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- App -->
+  <div id="main" hidden>
+    <header class="top">
+      <button class="house-btn" data-action="house-settings">
+        <span id="house-name">Casa</span>
+        <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
+      </button>
+      <span id="sync" class="sync" data-i18n-title="sync_title" title="Sincronizzazione"></span>
+      <button class="btn-chip" data-action="share" data-i18n="invite">Invita</button>
+    </header>
+
+    <section id="tab-lista" class="tab">
+      <form id="form-list" class="add">
+        <input id="list-input" list="product-names" data-i18n-ph="list_add_ph" placeholder="Aggiungi alla lista…" autocomplete="off" enterkeyhint="done" maxlength="80">
+        <button class="btn-add" type="submit" data-i18n-aria="add" aria-label="Aggiungi">+</button>
+      </form>
+      <label class="price-toggle"><input type="checkbox" id="prices-on"> <span data-i18n="prices_toggle">Calcola la spesa (unità e prezzi)</span></label>
+      <div id="list-items"></div>
+      <div id="estimate"></div>
+      <div id="suggestions"></div>
+    </section>
+
+    <section id="tab-dispensa" class="tab" hidden>
+      <form id="form-pantry" class="add">
+        <input id="pantry-input" data-i18n-ph="pantry_add_ph" placeholder="Nuovo prodotto…" autocomplete="off" enterkeyhint="done" maxlength="80">
+        <select id="pantry-cat" data-i18n-aria="category" aria-label="Categoria"></select>
+        <button class="btn-add" type="submit" aria-label="Aggiungi">+</button>
+      </form>
+      <div class="filters">
+        <input id="pantry-search" type="search" data-i18n-ph="pantry_search_ph" placeholder="Cerca in dispensa…" autocomplete="off">
+        <div class="view-toggle" role="group" data-i18n-aria="view" aria-label="Visualizzazione">
+          <button type="button" data-view="griglia" data-i18n-aria="view_grid" aria-label="Griglia">
+            <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7.5" height="7.5" rx="2" fill="currentColor"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2" fill="currentColor"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2" fill="currentColor"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2" fill="currentColor"/></svg>
+          </button>
+          <button type="button" data-view="lista" data-i18n-aria="view_list" aria-label="Lista">
+            <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+      </div>
+      <p class="hint pantry-hint">Tocca lo stato per cambiarlo: <b>c'è</b> → <b>sta finendo</b> → <b>finito</b>. Quando sta finendo o è finito va in lista da solo.</p>
+      <div id="pantry-items"></div>
+    </section>
+
+    <nav class="tabs">
+      <button data-tab="lista" class="active">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="10" cy="20.5" r="1.3" fill="currentColor"/><circle cx="17" cy="20.5" r="1.3" fill="currentColor"/></svg>
+        <span data-i18n="tab_list">Lista</span> <span id="list-count" class="count" hidden></span>
+      </button>
+      <button data-tab="dispensa">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 9.5h16M4 15h16" stroke="currentColor" stroke-width="2"/></svg>
+        <span data-i18n="tab_pantry">Dispensa</span>
+      </button>
+    </nav>
+  </div>
+
+  <datalist id="product-names"></datalist>
+
+  <!-- Modifica prodotto -->
+  <dialog id="dlg-product">
+    <form method="dialog" id="form-product" class="stack">
+      <h2 data-i18n="edit_title">Modifica prodotto</h2>
+      <label for="edit-name" data-i18n="name">Nome</label>
+      <input id="edit-name" maxlength="80" autocomplete="off">
+      <label for="edit-cat" data-i18n="category">Categoria</label>
+      <select id="edit-cat"></select>
+      <div id="price-section" class="stack price-only">
+      <label data-i18n="prices">Prezzi</label>
+      <p class="hint" data-i18n-html="prices_hint">Dove c'è <b>auto</b> l'app legge da sola il prezzo dallo shop e sceglie il più conveniente al kg/litro. Per le altre catene scrivi il prezzo di un'unità base (vedi sotto).</p>
+      <label for="edit-search" data-i18n="search_as">Cerca negli shop come</label>
+      <input id="edit-search" maxlength="80" autocomplete="off">
+      <label for="edit-ref-qty" data-i18n="unit_base">Unità base</label>
+      <p class="hint" data-i18n="unit_base_hint">Quanto è "uno" di questo prodotto (es. 1 l di latte, 240 g di tonno). In lista ogni + ne aggiunge una. Di solito la imposta da sola dal formato scelto su Conad.</p>
+      <div class="row ref-row">
+        <input id="edit-ref-qty" inputmode="decimal" data-i18n-ph="eg1" placeholder="es. 1" autocomplete="off">
+        <select id="edit-ref-unit">
+          <option value="kg" data-i18n="unit_kg">kg</option>
+          <option value="l" data-i18n="unit_l">litri</option>
+          <option value="pz" data-i18n="unit_pz">pezzi</option>
+        </select>
+      </div>
+      <div id="edit-prices" class="prices"></div>
+      </div>
+      <div class="row">
+        <button type="button" class="btn-danger" data-action="delete-product" data-i18n="delete">Elimina</button>
+        <span class="spacer"></span>
+        <button type="button" class="btn-secondary" data-action="close-dialog" data-i18n="cancel">Annulla</button>
+        <button type="submit" class="btn-primary" value="save" data-i18n="save">Salva</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Impostazioni casa -->
+  <dialog id="dlg-house">
+    <form method="dialog" id="form-house" class="stack">
+      <h2 data-i18n="houses_title">Le tue dispense</h2>
+      <ul id="house-list" class="house-list"></ul>
+      <div class="row house-add">
+        <button type="button" class="btn-secondary" data-action="house-new" data-i18n="house_new">+ Nuova dispensa</button>
+        <button type="button" class="btn-secondary" data-action="house-join" data-i18n="house_join">Entra con un link</button>
+      </div>
+      <div id="house-new-box" class="row" hidden>
+        <input id="house-new-name" maxlength="60" autocomplete="off" data-i18n-ph="house_new_ph" placeholder="Nome, es. Casa al mare">
+        <button type="button" class="btn-primary" data-action="house-new-go" data-i18n="create">Crea</button>
+      </div>
+      <div id="house-join-box" class="row" hidden>
+        <input id="house-join-link" autocomplete="off" data-i18n-ph="join_link_ph" placeholder="Incolla il link d'invito">
+        <button type="button" class="btn-primary" data-action="house-join-go" data-i18n="enter">Entra</button>
+      </div>
+      <h2 class="h2-sub" data-i18n="this_house">Questa dispensa</h2>
+      <label for="house-name-input" data-i18n="name">Nome</label>
+      <input id="house-name-input" maxlength="60" autocomplete="off">
+      <label for="house-chains-input" data-i18n="chains_label">Supermercati da confrontare</label>
+      <input id="house-chains-input" autocomplete="off" placeholder="Coop, Conad, Mercatò">
+      <p class="hint" data-i18n="chains_hint">Separati da virgola, fino a 12.</p>
+      <label data-i18n="invite_link">Link d'invito</label>
+      <p class="hint" data-i18n="invite_hint">Chi ha questo link vede e modifica la vostra dispensa. Mandalo solo a chi fa la spesa con te.</p>
+      <div class="row">
+        <input id="house-link" readonly>
+        <button type="button" class="btn-secondary" data-action="copy-link" data-i18n="copy">Copia</button>
+      </div>
+      <div class="row">
+        <span class="spacer"></span>
+        <button type="button" class="btn-secondary" data-action="close-dialog" data-i18n="close">Chiudi</button>
+        <button type="submit" class="btn-primary" value="save" data-i18n="save">Salva</button>
+      </div>
+      <button type="button" class="btn-danger-ghost leave" data-action="leave-house" data-i18n="leave">Togli questa dispensa da questo telefono</button>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" hidden role="status">
+    <span id="toast-text"></span>
+    <button id="toast-action" type="button" hidden></button>
+  </div>
+
+  <noscript>Questa app ha bisogno di JavaScript.</noscript>
+</body>
+</html>

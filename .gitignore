@@ -1,0 +1,5 @@
+netlify/
+netlify.toml
+.DS_Store
+node_modules/
+.netlify/
