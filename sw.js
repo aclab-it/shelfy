@@ -1,6 +1,6 @@
 // Service worker minimo: rende l'app installabile e la fa aprire anche
 // con rete scarsa (prima prova la rete, se manca usa la copia salvata).
-const CACHE = 'shelfy-v12';
+const CACHE = 'shelfy-v13';
 const SHELL = ['./', './index.html', './style.css', './app.js', './i18n.js', './config.js',
   './manifest.webmanifest', './icons/icon.svg', './icons/icon-192.png'];
 

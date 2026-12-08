@@ -524,18 +524,49 @@ function renderSuggestions() {
     </ul>`;
 }
 
+// Suggerimenti sotto il campo della lista: prodotti della dispensa che corrispondono
+function renderListSugg() {
+  const box = $('#list-sugg');
+  const raw = $('#list-input').value.trim();
+  const q = norm(raw);
+  if (!q) { box.hidden = true; box.innerHTML = ''; return; }
+  const matches = state.products
+    .filter((p) => norm(p.name).includes(q))
+    .sort((a, b) => (a.on_list - b.on_list)
+      || (norm(b.name).startsWith(q) - norm(a.name).startsWith(q))
+      || a.name.localeCompare(b.name, LANG))
+    .slice(0, 6);
+  const exact = state.products.some((p) => norm(p.name) === q);
+  let html = matches.map((p) => `<li data-id="${esc(p.id)}">
+      <button type="button" data-action="${p.on_list ? 'noop' : 'sugg-add'}"${p.on_list ? ' disabled' : ''}>
+        <span class="row-emoji" aria-hidden="true">${emojiFor(p)}</span>
+        <span class="sugg-name">${esc(p.name)}</span>
+        ${p.on_list ? `<span class="meta">${t('in_list')}</span>` : ''}
+      </button></li>`).join('');
+  if (!exact) {
+    html += `<li><button type="button" class="sugg-new" data-action="sugg-new" data-name="${esc(raw)}">
+      <span class="row-emoji" aria-hidden="true">＋</span><span class="sugg-name">${esc(t('sugg_new', { name: raw }))}</span></button></li>`;
+  }
+  box.innerHTML = html;
+  box.hidden = false;
+}
+
 function renderPantry() {
   const el = $('#pantry-items');
-  const q = norm($('#pantry-search').value || '');
+  const q = norm($('#pantry-input').value || '');
   const items = state.products.filter((p) => !q || norm(p.name).includes(q));
   if (state.products.length === 0) {
     el.innerHTML = `<div class="empty"><p class="empty-title">${t('pantry_empty_title')}</p>
       <p>${t('pantry_empty_body')}</p></div>`;
     return;
   }
-  if (items.length === 0) { el.innerHTML = `<div class="empty"><p>${t('pantry_none')}</p></div>`; return; }
-  if (state.view === 'griglia') { el.innerHTML = renderGrid(items); return; }
-  let html = '';
+  const raw = $('#pantry-input').value.trim();
+  const exact = q && state.products.some((p) => norm(p.name) === q);
+  const addBtn = q && !exact
+    ? `<button type="button" class="pantry-new" data-action="pantry-new">＋ ${esc(t('sugg_new', { name: raw }))}</button>` : '';
+  if (items.length === 0) { el.innerHTML = addBtn || `<div class="empty"><p>${t('pantry_none')}</p></div>`; return; }
+  if (state.view === 'griglia') { el.innerHTML = addBtn + renderGrid(items); return; }
+  let html = addBtn;
   for (const [cat, list] of groupByCategory(items)) {
     html += `<h3 class="cat">${esc(catLabel(cat))}</h3><ul class="items">`;
     for (const p of list) {
@@ -861,12 +892,15 @@ function bindEvents() {
     const input = $('#list-input');
     addToList(input.value);
     input.value = '';
+    renderListSugg();
     input.focus();
   });
 
   let catTouched = false;
+  // Un solo campo: mentre scrivi filtra la dispensa; se il prodotto non c'è, lo aggiungi
   $('#pantry-input').addEventListener('input', (ev) => {
     if (!catTouched) $('#pantry-cat').value = guessCategory(ev.target.value);
+    renderPantry();
   });
   $('#pantry-cat').addEventListener('change', () => { catTouched = true; });
   $('#form-pantry').addEventListener('submit', (ev) => {
@@ -876,10 +910,15 @@ function bindEvents() {
     input.value = '';
     catTouched = false;
     $('#pantry-cat').value = 'Altro';
+    renderPantry();
     input.focus();
   });
 
-  $('#pantry-search').addEventListener('input', renderPantry);
+  // Lista: suggerimenti presi dalla dispensa mentre scrivi
+  $('#list-input').addEventListener('input', renderListSugg);
+  $('#list-input').addEventListener('focus', renderListSugg);
+  $('#list-input').addEventListener('blur', () => setTimeout(() => { $('#list-sugg').hidden = true; }, 150));
+  $('#list-sugg').addEventListener('mousedown', (ev) => ev.preventDefault()); // non perdere il focus
 
   $('#form-product').addEventListener('submit', (ev) => {
     ev.preventDefault();
@@ -961,6 +1000,9 @@ function bindEvents() {
     if (p && p.id.startsWith('tmp-')) return; // ancora in salvataggio
 
     switch (action) {
+      case 'pantry-new': $('#form-pantry').requestSubmit(); break;
+      case 'sugg-add': if (p) { addToList(p.name); $('#list-input').value = ''; renderListSugg(); $('#list-input').focus(); } break;
+      case 'sugg-new': addToList(el.dataset.name || ''); $('#list-input').value = ''; renderListSugg(); $('#list-input').focus(); break;
       case 'buy': if (p) buy(p); break;
       case 'unlist': if (p) act('set_on_list', { p_id: p.id, p_on_list: false }, () => { p.on_list = false; p.list_qty = 1; if (p.status !== 'ok') p.status = 'ok'; }); break;
       case 'list': if (p) act('set_on_list', { p_id: p.id, p_on_list: true }, () => { p.on_list = true; }); break;

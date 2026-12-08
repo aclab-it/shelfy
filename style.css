@@ -375,3 +375,25 @@ body:not(.prices-on) .price-only,
 body:not(.prices-on) #estimate { display: none !important; }
 
 .app-sub { margin: -6px 0 6px; font-weight: 600; color: var(--accent); letter-spacing: .02em; }
+
+/* ---------- Un campo per cercare e aggiungere ---------- */
+.filters.view-only { justify-content: flex-end; margin-top: -4px; }
+.pantry-new {
+  display: block; width: 100%; margin: 0 0 10px; padding: 10px 14px; border-radius: 12px;
+  border: 1.5px dashed var(--accent); background: var(--accent-soft); color: var(--ink);
+  font: inherit; font-weight: 600; text-align: left; cursor: pointer;
+}
+#tab-lista { position: relative; }
+.sugg-pop {
+  list-style: none; margin: -8px 0 12px; padding: 4px; border-radius: 14px;
+  background: var(--card); border: 1px solid var(--line); box-shadow: 0 8px 24px rgba(0,0,0,.12);
+}
+.sugg-pop button {
+  width: 100%; display: flex; align-items: center; gap: 10px; min-height: 42px; padding: 6px 10px;
+  border: 0; border-radius: 10px; background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer;
+}
+.sugg-pop button:active { background: var(--accent-soft); }
+.sugg-pop button:disabled { opacity: .55; cursor: default; }
+.sugg-pop .row-emoji { width: 24px; font-size: 19px; text-align: center; flex: none; }
+.sugg-pop .sugg-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sugg-pop .sugg-new { color: var(--accent); font-weight: 600; }

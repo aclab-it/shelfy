@@ -54,9 +54,10 @@
 
     <section id="tab-lista" class="tab">
       <form id="form-list" class="add">
-        <input id="list-input" list="product-names" data-i18n-ph="list_add_ph" placeholder="Aggiungi alla lista…" autocomplete="off" enterkeyhint="done" maxlength="80">
+        <input id="list-input" data-i18n-ph="list_add_ph" placeholder="Aggiungi alla lista…" autocomplete="off" enterkeyhint="done" maxlength="80">
         <button class="btn-add" type="submit" data-i18n-aria="add" aria-label="Aggiungi">+</button>
       </form>
+      <ul id="list-sugg" class="sugg-pop" hidden></ul>
       <label class="price-toggle"><input type="checkbox" id="prices-on"> <span data-i18n="prices_toggle">Calcola la spesa (unità e prezzi)</span></label>
       <div id="list-items"></div>
       <div id="estimate"></div>
@@ -65,12 +66,11 @@
 
     <section id="tab-dispensa" class="tab" hidden>
       <form id="form-pantry" class="add">
-        <input id="pantry-input" data-i18n-ph="pantry_add_ph" placeholder="Nuovo prodotto…" autocomplete="off" enterkeyhint="done" maxlength="80">
+        <input id="pantry-input" type="search" data-i18n-ph="pantry_add_ph2" placeholder="Cerca o aggiungi…" autocomplete="off" enterkeyhint="done" maxlength="80">
         <select id="pantry-cat" data-i18n-aria="category" aria-label="Categoria"></select>
         <button class="btn-add" type="submit" aria-label="Aggiungi">+</button>
       </form>
-      <div class="filters">
-        <input id="pantry-search" type="search" data-i18n-ph="pantry_search_ph" placeholder="Cerca in dispensa…" autocomplete="off">
+      <div class="filters view-only">
         <div class="view-toggle" role="group" data-i18n-aria="view" aria-label="Visualizzazione">
           <button type="button" data-view="griglia" data-i18n-aria="view_grid" aria-label="Griglia">
             <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7.5" height="7.5" rx="2" fill="currentColor"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2" fill="currentColor"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2" fill="currentColor"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2" fill="currentColor"/></svg>
